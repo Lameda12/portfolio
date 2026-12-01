@@ -3,20 +3,20 @@ import { getHomeData } from "@/lib/data";
 
 export async function Footer() {
   const { updatedAt, sources } = await getHomeData();
-  const from = [sources.github && "github", sources.hf && "hugging face"].filter(Boolean).join(" + ");
+  const from = [sources.github && "GitHub", sources.hf && "Hugging Face"].filter(Boolean).join(" + ");
   return (
-    <footer className="footer frame">
-      <p className="mono">
+    <footer className="footer">
+      <p>
         {updatedAt ? (
           <>
-            updated <TimeAgo iso={updatedAt} at={Date.parse(updatedAt)} /> from {from}
+            Updated <TimeAgo iso={updatedAt} at={Date.parse(updatedAt)} /> from {from}.
           </>
         ) : (
-          "live data unavailable right now"
+          "Live data unavailable right now."
         )}
       </p>
-      <p className="mono">
-        <a href="/blog/rss.xml">rss</a> · built in halifax
+      <p>
+        <a href="/blog/rss.xml">RSS</a>
       </p>
     </footer>
   );

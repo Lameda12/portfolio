@@ -15,11 +15,11 @@ export const site = {
 
 // Substack URL has been in the repo since the blog redesign (lib/substack.ts).
 export const links = [
-  { label: "github", handle: "Lameda12", href: "https://github.com/Lameda12" },
-  { label: "hugging face", handle: "RedBullet12", href: "https://huggingface.co/RedBullet12" },
-  { label: "linkedin", handle: "alamedin-sabit", href: "https://www.linkedin.com/in/alamedin-sabit" },
-  { label: "x", handle: "@amadisabit", href: "https://x.com/amadisabit" },
-  { label: "substack", handle: "@alamedin", href: "https://substack.com/@alamedin" },
+  { label: "GitHub", handle: "Lameda12", href: "https://github.com/Lameda12" },
+  { label: "Hugging Face", handle: "RedBullet12", href: "https://huggingface.co/RedBullet12" },
+  { label: "LinkedIn", handle: "alamedin-sabit", href: "https://www.linkedin.com/in/alamedin-sabit" },
+  { label: "X", handle: "@amadisabit", href: "https://x.com/amadisabit" },
+  { label: "Substack", handle: "@alamedin", href: "https://substack.com/@alamedin" },
 ];
 
 export const linkedin = "https://www.linkedin.com/in/alamedin-sabit";
@@ -34,11 +34,10 @@ export const work = [
 ];
 
 export const facts = [
-  "reposted by Liquid AI",
+  "Kazakh fine-tune reposted by Liquid AI",
   "NVIDIA 6G Developer Program grant",
-  "MDA Space hackathon, 3rd",
-  "ex-AI engineer intern, Soup",
-  "3,000-subscriber YouTube channel",
+  "3rd place, MDA Space Mission Accepted hackathon",
+  "3,000-subscriber YouTube channel, two videos over 1M views",
 ];
 
 export const model = {

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// style.md: one typeface only.
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,14 +28,14 @@ export const metadata: Metadata = {
     types: { "application/rss+xml": [{ url: "/blog/rss.xml", title: `${site.name}: writing` }] },
   },
   icons: { icon: "/profile.jpg", apple: "/profile.jpg" },
-  other: { "theme-color": "#efeeec" },
+  other: { "theme-color": "#ffffff" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={archivo.variable}>
       <body>
-        <a className="skip-link mono" href="#content">
+        <a className="skip-link" href="#content">
           Skip to content
         </a>
         <div className="shell">
