@@ -3,13 +3,12 @@ import { REVALIDATE, site } from "@/lib/site";
 // Live GitHub data, fetched at build time and refreshed by ISR.
 // Uses the search API so one query covers every public repo:
 //   search/repositories  user:Lameda12          (repos, stars, pushed_at)
-//   search/commits       author:Lameda12 >= 13w (commits for the stat line and feed)
-//   search/commits       oldest first, 1 item   (first public commit, for the day counter)
+//   search/commits       author:Lameda12 >= 6w  (commits per week for the hero bars)
 // Commit search only sees default branches of public repos.
 // Set GITHUB_TOKEN on Vercel to lift the unauthenticated search limit (10/min).
 
 const API = "https://api.github.com";
-export const WINDOW_DAYS = 91; // 13 weeks
+export const WINDOW_DAYS = 42; // 6 weeks, for the hero bars
 
 export type Repo = {
   name: string;
@@ -29,7 +28,7 @@ export type GitHubData = {
   repos: Repo[];
   commits: Commit[];
   commitTotal: number; // total in the window, may exceed commits.length
-  firstCommit: string | null;
+  commitsOk: boolean;
   since: string;
   fetchedAt: string;
 };
@@ -120,20 +119,10 @@ async function getCommits(since: string): Promise<{ commits: Commit[]; total: nu
   return { commits, total };
 }
 
-async function getFirstCommit(): Promise<string | null> {
-  const r = await get<Search<RawCommit>>("/search/commits", {
-    q: `author:${site.handle}`,
-    sort: "author-date",
-    order: "asc",
-    per_page: "1",
-  });
-  return r.items[0]?.commit.author.date ?? null;
-}
-
 export async function getGitHub(): Promise<GitHubData | null> {
   const since = new Date(Date.now() - WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
-  const [repos, commits, first] = await Promise.allSettled([getRepos(), getCommits(since), getFirstCommit()]);
-  for (const r of [repos, commits, first]) {
+  const [repos, commits] = await Promise.allSettled([getRepos(), getCommits(since)]);
+  for (const r of [repos, commits]) {
     if (r.status === "rejected") console.error("[github]", r.reason);
   }
   if (repos.status === "rejected" && commits.status === "rejected") return null;
@@ -141,7 +130,7 @@ export async function getGitHub(): Promise<GitHubData | null> {
     repos: repos.status === "fulfilled" ? repos.value : [],
     commits: commits.status === "fulfilled" ? commits.value.commits : [],
     commitTotal: commits.status === "fulfilled" ? commits.value.total : 0,
-    firstCommit: first.status === "fulfilled" ? first.value : null,
+    commitsOk: commits.status === "fulfilled",
     since,
     fetchedAt: new Date().toISOString(),
   };
