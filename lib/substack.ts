@@ -24,10 +24,10 @@ const unwrap = (s = "") =>
 
 const tag = (xml: string, name: string) => xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1];
 
-// Revalidates hourly, so a new Substack post shows up here within the hour.
+// Revalidates every 6 hours, same as the GitHub and Hugging Face data.
 export async function getSubstackPosts(): Promise<WritingItem[]> {
   try {
-    const res = await fetch(FEED_URL, { next: { revalidate: 3600 } });
+    const res = await fetch(FEED_URL, { next: { revalidate: 21600 } });
     if (!res.ok) return [];
     const xml = await res.text();
     return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].flatMap(([, item]) => {

@@ -1,34 +1,45 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { links, site } from "@/lib/site";
 
 const items = [
-  { href: "/blog", label: "writing" },
-  { href: "/ideas", label: "ideas" },
-  { href: "/ai", label: "ai" },
+  { href: "/#ships", label: "ships" },
+  { href: "/#models", label: "models" },
+  { href: "/#writing", label: "writing" },
+  { href: "/#work", label: "work" },
+  { href: links.github, label: "github" },
+  { href: links.email, label: "email" },
 ];
 
+// Server component. The date is rendered at revalidation time in Halifax time.
 export function Nav() {
-  const pathname = usePathname();
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: site.timeZone,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+    .format(new Date())
+    .toLowerCase();
 
   return (
-    <nav className="nav" aria-label="Main">
-      <Link href="/" className="home" aria-current={pathname === "/" ? "page" : undefined}>
-        ~/alamedin
-      </Link>
-      <ul>
-        {items.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <li key={item.href}>
-              <Link href={item.href} aria-current={active ? "page" : undefined}>
-                {item.label}
-              </Link>
+    <header className="topbar">
+      <nav aria-label="Main">
+        <Link href="/" className="brand">
+          alamedin sabit
+        </Link>
+        <ul>
+          {items.map((i) => (
+            <li key={i.label}>
+              <a href={i.href} {...(i.href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {i.label}
+              </a>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+          ))}
+        </ul>
+      </nav>
+      <span className="topbar-meta" suppressHydrationWarning>
+        {today} · {site.location}
+      </span>
+    </header>
   );
 }
