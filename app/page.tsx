@@ -1,246 +1,183 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { EasterEgg } from "@/components/EasterEgg";
-import { WritingList } from "@/components/WritingList";
-import { SUBSTACK_PROFILE, getAllWriting } from "@/lib/substack";
-import {
-  experience,
-  featured,
-  moreWork,
-  now,
-  recognition,
-  shelved,
-  site,
-  type Project,
-} from "@/lib/site";
+import { CopyRow } from "@/components/home/copy-row";
+import { ProjectList, type Group } from "@/components/home/project-list";
+import { RunModel } from "@/components/home/run-model";
+import { getHomeData } from "@/lib/data";
+import { getAllWriting } from "@/lib/substack";
+import { facts, hfLines, linkedin, linkedinPosts, links, model, openSource, products, site, work } from "@/lib/site";
 
-type GitCommit = { repo: string; message: string; time: string };
+// ISR: GitHub + Hugging Face numbers refresh every 6 hours.
+export const revalidate = 21600;
 
-function timeAgo(iso: string): string {
-  const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
-  if (h < 1) return "just now";
-  if (h < 24) return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  return d < 30 ? `${d}d ago` : `${Math.floor(d / 30)}mo ago`;
-}
+const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+const n = (x: number) => x.toLocaleString("en-US");
 
-async function getGitHubActivity(): Promise<GitCommit[]> {
-  try {
-    const res = await fetch("https://api.github.com/users/Lameda12/events/public", {
-      next: { revalidate: 3600 },
-      headers: { Accept: "application/vnd.github.v3+json" },
-    });
-    if (!res.ok) return [];
-    const events: {
-      type: string;
-      repo?: { name?: string };
-      payload?: { commits?: { message?: string }[] };
-      created_at: string;
-    }[] = await res.json();
-    return events
-      .filter((e) => e.type === "PushEvent")
-      .flatMap((e) =>
-        (e.payload?.commits ?? []).slice(0, 1).map((c) => ({
-          repo: (e.repo?.name ?? "").replace("Lameda12/", ""),
-          message: (c.message ?? "").split("\n")[0],
-          time: e.created_at,
-        })),
-      )
-      .slice(0, 4);
-  } catch {
-    return [];
-  }
-}
-
-function Section({ label, children }: { label: string; children: ReactNode }) {
-  const id = label.replace("~/", "");
+function Section({ id, label, aside, children }: { id: string; label: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="section" aria-labelledby={id}>
-      <h2 className="section-label" id={id}>
-        {label}
-      </h2>
-      <div className="section-body">{children}</div>
+    <section className="sec" id={id} aria-labelledby={`${id}-h`}>
+      <div className="label">
+        <h2 id={`${id}-h`}>{label}</h2>
+        {aside}
+      </div>
+      <div className="body">{children}</div>
     </section>
   );
 }
 
-const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
-
-function WorkItem({ p }: { p: Project }) {
-  return (
-    <article className="work">
-      <div className="work-head">
-        <h3>{p.name}</h3>
-        <span className="work-links">
-          {p.live && (
-            <a href={p.live} {...ext}>
-              live
-            </a>
-          )}
-          {p.code && (
-            <a href={p.code} {...ext}>
-              code
-            </a>
-          )}
-        </span>
-      </div>
-      <p>{p.description}</p>
-      {p.note && <p className="note">{p.note}</p>}
-      <span className="tags">{p.stack.join(", ")}</span>
-    </article>
-  );
-}
-
 export default async function Home() {
-  const [commits, writing] = await Promise.all([getGitHubActivity(), getAllWriting()]);
-  const recentPosts = writing.slice(0, 5);
+  const [data, writing] = await Promise.all([getHomeData(), getAllWriting()]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Halifax", dateStyle: "medium" }).format(
+    new Date(data.generatedAt),
+  );
+
+  const star = (repo?: string) => (repo && data.stars[repo] ? `${n(data.stars[repo])}★` : undefined);
+  const order = { model: 0, dataset: 1, space: 2 } as const;
+  const groups: Group[] = [
+    { label: "Products", rows: products.map((p) => ({ name: p.name, line: p.line, href: p.href, stat: star(p.repo) })) },
+    { label: "Open source", rows: openSource.map((p) => ({ name: p.name, line: p.line, href: p.href, stat: star(p.repo) })) },
+    {
+      label: "Models",
+      rows: [...data.hf]
+        .sort((a, b) => order[a.kind] - order[b.kind] || (b.downloads ?? 0) - (a.downloads ?? 0))
+        .map((r) => ({
+          name: r.id.split("/")[1],
+          line: hfLines[r.id]?.line ?? r.kind,
+          href: r.url,
+          stat:
+            r.downloads !== null
+              ? `${n(r.downloads)} downloads`
+              : r.likes
+                ? `${n(r.likes)} like${r.likes === 1 ? "" : "s"}`
+                : undefined,
+          note: hfLines[r.id]?.proof,
+        })),
+    },
+  ];
+
+  const posts = [
+    ...linkedinPosts.map((p) => ({ ...p, where: "LinkedIn" })),
+    ...writing
+      .filter((w) => !w.draft)
+      .map((w) => ({ date: w.date, title: w.title, href: w.href, where: w.source === "substack" ? "Substack" : "Blog" })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  const weeks = data.weeks;
+  const short = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
   return (
     <>
-      <EasterEgg />
-
-      <header className="hero">
-        {/* Replace public/profile.jpg with the new photo; it's cropped to a circle. */}
-        <Image src="/profile.jpg" alt={site.name} width={128} height={128} className="hero-photo" priority />
-        <h1>
-          {site.name}
-          <span className="cursor" aria-hidden />
-        </h1>
-        <p className="lede">
-          AI engineer who ships. I build agents that do real work, with guardrails enforced in code, not
-          prompts.
-        </p>
-        <p className="status">
-          AI Engineer Intern at <a href="https://trysoup.dev" {...ext}>Soup</a>. Computer Science at
-          Dalhousie in Halifax, then an exchange term at City University of Hong Kong in Winter 2027.
-        </p>
-        <div className="actions">
-          <a className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent("Building something")}`}>
-            Email me about what you&apos;re building
-          </a>
-          <Link href="/ideas">See what I want to build</Link>
+      <section className="sec profile" aria-labelledby="profile-h">
+        <div className="label">
+          <p>Halifax, NS</p>
+          <p className="pencil tnum">{today}</p>
         </div>
-      </header>
-
-      <Section label="~/now">
-        <p className="section-note">Updated {now.updated}</p>
-        <ul className="now-list">
-          {now.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        {commits.length > 0 && (
-          <div className="commits" aria-label="Latest public commits">
-            {commits.map((c, i) => (
-              <p key={i}>
-                <span className="repo">{c.repo}</span>
-                <span className="msg">{c.message}</span>
-                <span>{timeAgo(c.time)}</span>
-              </p>
-            ))}
+        <div className="body">
+          <h1 id="profile-h">Building BoringX and fine-tuning small open models for Kazakh.</h1>
+          <p className="lede">
+            I&apos;m Alamedin Sabit, a CS student at Dalhousie with an exchange at CityU Hong Kong in Winter 2027. Open
+            to software engineering and applied ML internships for Summer 2027.
+          </p>
+          <div className="act">
+            <RunModel command={model.command} page={model.page} />
+            <a className="text-link" href={`mailto:${site.email}?subject=${encodeURIComponent("Summer 2027")}`}>
+              or email me
+            </a>
           </div>
-        )}
-      </Section>
 
-      <Section label="~/work">
-        {featured.map((p) => (
-          <WorkItem key={p.name} p={p} />
-        ))}
-        <h3 className="subhead">smaller things</h3>
-        <ul className="compact">
-          {moreWork.map((p) => (
-            <li key={p.name}>
-              <a className="name" href={p.live ?? p.code} {...ext}>
-                {p.name}
-              </a>
-              {p.description}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section label="~/writing">
-        {recentPosts.length > 0 ? (
-          <WritingList items={recentPosts} />
-        ) : (
-          <p className="empty">The first essay is on its way.</p>
-        )}
-        <p className="mono" style={{ fontSize: "0.8125rem", marginTop: "1.25rem" }}>
-          <Link href="/blog">All writing</Link>
-          <span className="muted">, or subscribe on </span>
-          <a href={SUBSTACK_PROFILE} {...ext}>
-            Substack
+          <ul className="rows work">
+            {work.map((w) => (
+              <li key={w.org}>
+                <span className="when tnum">{w.when}</span>
+                <span>
+                  {w.href ? (
+                    <a className="text-link plain" href={w.href} {...ext}>
+                      {w.org}
+                    </a>
+                  ) : (
+                    w.org
+                  )}
+                  <span>, {w.role}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a className="text-link small" href={linkedin} {...ext}>
+            Full history → LinkedIn
           </a>
-        </p>
-      </Section>
+        </div>
+      </section>
 
-      <Section label="~/experience">
-        <ol className="timeline">
-          {experience.map((r) => (
-            <li key={r.org}>
-              <span className="when">{r.period}</span>
-              <div className="what">
-                <strong>{r.role}</strong>,{" "}
-                {r.href ? (
-                  <a href={r.href} {...ext}>
-                    {r.org}
-                  </a>
-                ) : (
-                  r.org
-                )}
-                <p>{r.detail}</p>
-              </div>
+      <Section id="record" label="Record">
+        <ul className="rows">
+          {facts.map((f) => (
+            <li key={f} className="single">
+              {f}
             </li>
-          ))}
-        </ol>
-        <h3 className="subhead">recognition</h3>
-        <ul className="compact">
-          {recognition.map((r) => (
-            <li key={r}>{r}</li>
           ))}
         </ul>
       </Section>
 
-      <Section label="~/shelved">
-        <p className="section-note">Paused for now</p>
-        <ul className="compact">
-          {shelved.paused.map((p) => (
-            <li key={p.name}>
-              <a className="name" href={p.href} {...ext}>
-                {p.name}
+      <Section
+        id="week"
+        label="Commits / week"
+        aside={
+          <p className="pencil small">
+            <span className="live" aria-hidden /> live from GitHub
+          </p>
+        }
+      >
+        {weeks ? (
+          <ol className="board" aria-label={`Public commits per week, oldest first: ${weeks.map((w) => w.commits).join(", ")}`}>
+            {weeks.map((w, i) => (
+              <li key={w.start} className={i === weeks.length - 1 ? "now" : undefined}>
+                <span className="fig tnum">{w.commits}</span>
+                <span className="pencil small tnum">{i === weeks.length - 1 ? "this week" : short(w.start)}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="pencil">Commit counts are unavailable right now.</p>
+        )}
+      </Section>
+
+      <Section id="projects" label="Projects">
+        <ProjectList groups={groups} />
+      </Section>
+
+      <Section id="writing" label="Writing">
+        <ul className="rows posts">
+          {posts.map((p) => (
+            <li key={p.href}>
+              <time className="when tnum" dateTime={p.date}>
+                {new Date(`${p.date}T12:00:00Z`).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </time>
+              <a className="text-link plain" href={p.href} {...(p.href.startsWith("http") ? ext : {})}>
+                {p.title}
               </a>
-              {p.description}
-            </li>
-          ))}
-        </ul>
-        <p className="section-note" style={{ marginTop: "1.5rem" }}>
-          Stopped
-        </p>
-        <ul className="compact">
-          {shelved.stopped.map((p) => (
-            <li key={p.name}>
-              <a className="name" href={p.href} {...ext}>
-                {p.name}
-              </a>
-              {p.description}
+              <span className="pencil small where">{p.where}</span>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section label="~/offline">
-        <p>
-          Born in Astana, studying in Halifax, heading to Hong Kong next. I watch enough anime that I built{" "}
-          <a href="https://ani-scoupe.vercel.app" {...ext}>
-            a site
-          </a>{" "}
-          to find the next one, study poker as applied game theory, and keep coming back to
-          Rick Rubin&apos;s idea that the work gets better when you strip it down to what matters.
-        </p>
-        <p className="muted mono" style={{ fontSize: "0.75rem", marginTop: "1rem" }}>
-          Type <kbd>help</kbd> anywhere on this page.
-        </p>
+      <Section id="links" label="Links">
+        <div className="link-rows">
+          {links.map((l) => (
+            <a key={l.label} className="link-row" href={l.href} {...ext}>
+              <span className="link-name">{l.label}</span>
+              <span className="link-handle">{l.handle}</span>
+              <span className="link-arrow" aria-hidden>
+                ↗
+              </span>
+            </a>
+          ))}
+          <CopyRow value={site.email} label="Email" />
+        </div>
       </Section>
     </>
   );

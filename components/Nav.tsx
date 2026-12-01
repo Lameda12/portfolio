@@ -1,34 +1,34 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
+import { site } from "@/lib/site";
 
 const items = [
-  { href: "/blog", label: "writing" },
-  { href: "/ideas", label: "ideas" },
-  { href: "/ai", label: "ai" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#writing", label: "Writing" },
+  { href: "/#links", label: "Links" },
+  { href: `mailto:${site.email}`, label: "Email" },
 ];
 
 export function Nav() {
-  const pathname = usePathname();
-
   return (
-    <nav className="nav" aria-label="Main">
-      <Link href="/" className="home" aria-current={pathname === "/" ? "page" : undefined}>
-        ~/alamedin
+    <header className="nav">
+      <Link href="/" className="nav-name">
+        Alamedin Sabit
       </Link>
-      <ul>
-        {items.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <li key={item.href}>
-              <Link href={item.href} aria-current={active ? "page" : undefined}>
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <NavigationMenu aria-label="Main">
+        <NavigationMenuList>
+          {items.map((i) => (
+            <NavigationMenuItem key={i.label}>
+              <NavigationMenuLink href={i.href}>{i.label}</NavigationMenuLink>
+            </NavigationMenuItem>
+          ))}
+        </NavigationMenuList>
+      </NavigationMenu>
+    </header>
   );
 }

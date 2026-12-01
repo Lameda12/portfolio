@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { WritingList } from "@/components/WritingList";
 import { SUBSTACK_PROFILE, getAllWriting, type WritingItem } from "@/lib/substack";
 
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: "Writing",

@@ -1,168 +1,121 @@
-// Everything on the homepage that you'll want to edit lives here.
+// Hand-written facts for the site. Live numbers (stars, downloads, weekly
+// commits) come from lib/github.ts and lib/hf.ts.
+// Sources: LinkedIn public snapshot dated 2026-11-15 and the previous version
+// of this site. Don't add anything that isn't in one of those.
 
 export const site = {
   name: "Alamedin Sabit",
   handle: "Lameda12",
+  hf: "RedBullet12",
   url: "https://www.alamedinsabit.me",
   email: "asabitt29@gmail.com",
   description:
-    "AI engineer in Halifax. I build agents that do real work, with guardrails enforced in code, not prompts.",
+    "Alamedin Sabit builds BoringX and fine-tunes small open models for Kazakh. CS at Dalhousie, open to Summer 2027 internships.",
 };
 
+// Substack URL has been in the repo since the blog redesign (lib/substack.ts).
 export const links = [
-  { label: "email", href: `mailto:${site.email}` },
-  { label: "github", href: "https://github.com/Lameda12" },
-  { label: "x", href: "https://x.com/amadisabit" },
-  { label: "linkedin", href: "https://www.linkedin.com/in/alamedin-sabit" },
-  { label: "substack", href: "https://substack.com/@alamedin" },
-  { label: "product hunt", href: "https://www.producthunt.com/@amadisabit" },
+  { label: "GitHub", handle: "Lameda12", href: "https://github.com/Lameda12" },
+  { label: "Hugging Face", handle: "RedBullet12", href: "https://huggingface.co/RedBullet12" },
+  { label: "LinkedIn", handle: "alamedin-sabit", href: "https://www.linkedin.com/in/alamedin-sabit" },
+  { label: "X", handle: "@amadisabit", href: "https://x.com/amadisabit" },
+  { label: "Substack", handle: "@alamedin", href: "https://substack.com/@alamedin" },
 ];
 
-// Keep this to three lines. Bump the date whenever you touch it.
-export const now = {
-  updated: "October 2026",
-  items: [
-    "Learning C++ properly by building an Extended Kalman Filter from scratch, tested in PX4 simulation.",
-    "Opening call_human to its first users and writing about what building it taught me.",
-    "Finishing my second year of CS at Dalhousie before a Winter 2027 exchange at City University of Hong Kong.",
-  ],
-};
+export const linkedin = "https://www.linkedin.com/in/alamedin-sabit";
 
-export type Project = {
-  name: string;
-  description: string;
-  stack: string[];
-  live?: string;
-  code?: string;
-  note?: string;
-};
+// How often live data refreshes (seconds).
+export const REVALIDATE = 21600;
 
-export const featured: Project[] = [
-  {
-    name: "call_human",
-    description:
-      "An AI coding tutor that never writes your code. A server-side check throws out any reply containing code you didn't write, and every solved problem ends with a keystroke-replay receipt you can show a TA.",
-    stack: ["Next.js", "Claude API"],
-    live: "https://call-human.vercel.app",
-    code: "https://github.com/Lameda12/call_human",
-  },
-  {
-    name: "Orderable",
-    description:
-      "An open-source MCP server that lets an AI agent order from an independent restaurant. Agents check live stock, get a quote that holds for ten minutes, and see any allergen the owner hasn't listed as unknown, never as safe.",
-    stack: ["TypeScript", "MCP"],
-    live: "https://orderable-mcp.vercel.app",
-    code: "https://github.com/Lameda12/OrderAble",
-  },
-  {
-    name: "OpenPango",
-    description:
-      "An agent harness for post-purchase ops. Every tool call lands in a hash-chained log, refunds over $75 wait for a human, and customer emails get blocked if they cite an ETA the carrier never gave.",
-    stack: ["Python", "evals"],
-    live: "https://open-pango.vercel.app",
-    code: "https://github.com/Lameda12/OpenPango",
-  },
-  {
-    name: "SatelLocator",
-    description:
-      "A live 3D tracker for every active satellite, with pass predictions for wherever you're standing.",
-    note: "3rd place, MDA Space Mission Accepted hackathon",
-    stack: ["JavaScript", "orbital propagation"],
-    live: "https://satellocator.vercel.app",
-    code: "https://github.com/Lameda12/Mission-Accepted-Space-Hackathon-2025",
-  },
-  {
-    name: "Kazakh RAG QA",
-    description:
-      "Question answering over Kazakh text: KazEmbed-v5 embeddings and FAISS for retrieval, a RoBERTa reader for answers, evaluated on KazQAD.",
-    stack: ["Python", "FAISS", "RoBERTa"],
-    live: "https://huggingface.co/spaces/RedBullet12/kazakh-rag-qa",
-  },
+export const work = [
+  { org: "BoringX", role: "creator", when: "Nov 2026 – now", href: "https://github.com/Lameda12/BoringX" },
+  { org: "Soup", role: "AI engineer intern", when: "Oct 2026", href: "https://trysoup.dev" },
+  { org: "Freedom Bank Kazakhstan", role: "network systems intern", when: "Jun – Jul 2026" },
 ];
 
-export const moreWork: Project[] = [
-  {
-    name: "AniScope",
-    description: "Anime discovery with obsessive metadata.",
-    stack: ["Next.js"],
-    live: "https://ani-scoupe.vercel.app",
-  },
-  {
-    name: "microgpt-learning",
-    description: "A GPT built from scratch in PyTorch to understand every line.",
-    stack: ["PyTorch"],
-    code: "https://github.com/Lameda12/microgpt-learning",
-  },
-  {
-    name: "Eye-Draw",
-    description: "Draw on a canvas with your eyes. OpenCV gaze tracking, tested over 500+ sessions.",
-    stack: ["Python", "OpenCV"],
-    code: "https://github.com/Lameda12/Eye-Draw",
-  },
-  {
-    name: "AsterGrav",
-    description: "An Asteroids-style game in C++ and raylib.",
-    stack: ["C++", "raylib"],
-    live: "https://amdtoplay.itch.io",
-  },
-];
-
-export const shelved = {
-  paused: [
-    {
-      name: "TradeLock",
-      description: "A marketplace for licensed trades in Canada. On hold, not abandoned.",
-      href: "https://github.com/Lameda12/TradeLock",
-    },
-    {
-      name: "commitcraft",
-      description: "A CLI that writes git commit messages with any model provider. On hold.",
-      href: "https://github.com/Lameda12/commitcraft",
-    },
-  ],
-  stopped: [
-    {
-      name: "Comply",
-      description:
-        "A CLI and MCP server that enforced team conventions on git diffs. I shipped it, nobody wanted it, so I stopped.",
-      href: "https://github.com/Lameda12/Comply",
-    },
-  ],
-};
-
-export type Role = {
-  org: string;
-  role: string;
-  // Leave empty to hide the date column for that row.
-  period: string;
-  detail: string;
-  href?: string;
-};
-
-export const experience: Role[] = [
-  {
-    org: "Soup",
-    role: "AI Engineer Intern",
-    period: "Since Oct 2026",
-    detail: "Open-source CLI for post-training language models: data checks, training, evals, release gates.",
-    href: "https://trysoup.dev",
-  },
-  {
-    org: "Freedom Bank Kazakhstan",
-    role: "Network Systems Intern",
-    period: "Summer 2026",
-    detail: "Branch routing on Cisco IR1101 and IOS XE, Starlink WAN failover, IPsec VPN.",
-  },
-  {
-    org: "Climate Smart Ventures (AETP)",
-    role: "AI and Automation Intern",
-    // TODO: add dates
-    period: "",
-    detail: "Automated investment memo drafting and built an n8n newsletter pipeline.",
-  },
-];
-
-export const recognition = [
-  "3rd place, MDA Space Mission Accepted hackathon (SatelLocator)",
+export const facts = [
+  "Kazakh fine-tune reposted by Liquid AI",
   "NVIDIA 6G Developer Program grant",
+  "3rd place, MDA Space Mission Accepted hackathon",
+  "3,000-subscriber YouTube channel, two videos over 1M views",
+];
+
+export const model = {
+  page: "https://huggingface.co/RedBullet12/LFM3-1.7B-Kazakh-GGUF",
+  command: "ollama run hf.co/RedBullet12/LFM3-1.7B-Kazakh-GGUF",
+};
+
+export type Project = { name: string; line: string; href: string; repo?: string; wide?: boolean };
+
+// Stars are filled in live from GitHub by repo name. Shelved repos
+// (TradeLock, commitcraft, Comply) are intentionally not listed.
+export const products: Project[] = [
+  {
+    name: "BoringX",
+    line: "40+ browser tools for pdf, image, data and dev work, plus a sandbox that chains them. Everything runs client-side: no accounts, no uploads, MIT.",
+    href: "https://boringx.vercel.app",
+    repo: "BoringX",
+    wide: true,
+  },
+  { name: "call_human", line: "AI coding tutor that never writes your code.", href: "https://call-human.vercel.app", repo: "call_human" },
+  { name: "Orderable", line: "MCP server so agents can order from independent restaurants.", href: "https://orderable-mcp.vercel.app", repo: "OrderAble" },
+  { name: "OpenPango", line: "Agent harness for post-purchase ops with a hash-chained tool log.", href: "https://open-pango.vercel.app", repo: "OpenPango" },
+  { name: "studytube", line: "TikTok-style 90-second study clips, no login.", href: "https://studytube-36f.pages.dev", repo: "studytube" },
+  { name: "Yomi", line: "Daily path puzzle with a predicted solve time.", href: "https://yomi-pi-topaz.vercel.app", repo: "yomi" },
+  { name: "SatelLocator", line: "Live 3D tracker for every active satellite. 3rd at MDA Space.", href: "https://satellocator.vercel.app", repo: "Mission-Accepted-Space-Hackathon-2025" },
+  { name: "AniScope", line: "Anime discovery with obsessive metadata.", href: "https://ani-scoupe.vercel.app", repo: "AniScoupe" },
+];
+
+export const openSource: Project[] = [
+  { name: "OrcaNote", line: "Private dictation and meeting notes for Mac, on-device.", href: "https://github.com/Lameda12/OrcaNote", repo: "OrcaNote" },
+  { name: "r2t", line: "Inspect a repo, get a Docker launch bundle you can read first.", href: "https://github.com/Lameda12/r2t", repo: "r2t" },
+  { name: "vivomusicano", line: "Webcam gesture synth that runs in the browser.", href: "https://github.com/Lameda12/vivomusicano", repo: "vivomusicano" },
+  { name: "togyz-zero", line: "AlphaZero-style engine for Togyz Kumalak.", href: "https://github.com/Lameda12/togyz-zero", repo: "togyz-zero" },
+  { name: "microgpt-learning", line: "A GPT from scratch in PyTorch.", href: "https://github.com/Lameda12/microgpt-learning", repo: "microgpt-learning" },
+  { name: "Eye-Draw", line: "Draw with your eyes, OpenCV gaze tracking.", href: "https://github.com/Lameda12/Eye-Draw", repo: "Eye-Draw" },
+];
+
+// One line per Hugging Face repo, keyed by repo id. Repos not listed here are
+// still shown (from the live API) with their type as the line.
+export const hfLines: Record<string, { line: string; proof?: string; wide?: boolean }> = {
+  "RedBullet12/LFM3-1.7B-Kazakh": {
+    line: "LoRA fine-tune of Liquid AI's LFM3-1.7B on 52k Kazakh instruction pairs. Answers in Kazakh where the base model read it as Kyrgyz or Ukrainian.",
+    proof:
+      "Kazakh document extraction, field accuracy: Qwen3.5-2B ~88%, ISSAI Qwen3.5-4B-Kazakh ~72%, mine ~66%, LFM3-1.7B base ~62%. Synthetic docs, early results.",
+    wide: true,
+  },
+  "RedBullet12/LFM3-1.7B-Kazakh-GGUF": { line: "GGUF build (Q4_K_M, Q8_0) for llama.cpp, LM Studio and Ollama." },
+  "RedBullet12/m5-air-mlx-finetune-bench": { line: "QLoRA throughput and peak memory with mlx-lm on a MacBook Air M5, 24 GB." },
+  "RedBullet12/kazqad-bge-m3-index": { line: "FAISS index over 823,889 Kazakh Wikipedia passages, BAAI/bge-m3." },
+  "RedBullet12/kazakh-rag-qa": { line: "Ask questions in Kazakh, get answers. Gradio space." },
+};
+
+// LinkedIn posts. TODO: snapshot is from 2026-11-15 (the 11-17 post was added
+// by hand). Paste anything posted after 2026-11-17.
+export const linkedinPosts = [
+  {
+    date: "2026-11-17",
+    title: "Building AI that speaks my native language",
+    href: "https://www.linkedin.com/posts/alamedin-sabit_building-ai-that-speaks-my-native-language-activity-7528551782709366785-wg0K",
+  },
+  {
+    date: "2026-11-15",
+    title: "I can build the product. Now I want to learn how to get someone to care.",
+    href: "https://www.linkedin.com/posts/alamedin-sabit_i-can-build-the-product-now-i-want-to-learn-activity-7527563784140509184-qYxZ",
+  },
+  {
+    date: "2026-11-05",
+    title: "88% field accuracy looks good until you check what the model does when the answer is missing",
+    href: "https://www.linkedin.com/posts/alamedin-sabit_88-field-accuracy-looks-good-until-you-check-activity-7524164590209974272-oncG",
+  },
+  {
+    date: "2026-11-04",
+    title: "I fine-tuned Liquid AI's new LFM3-1.7B to understand Kazakh",
+    href: "https://www.linkedin.com/posts/alamedin-sabit_redbullet12lfm3-17b-kazakh-hugging-face-activity-7523592807887032320-3FmC",
+  },
+  {
+    date: "2026-09-21",
+    title: "SURGE Neuro-Hackathon recap: Sixth Sense",
+    href: "https://www.linkedin.com/posts/alamedin-sabit_github-ra-chaelsixthsense-a-caregiver-activity-7507817522302337024-lHDZ",
+  },
 ];

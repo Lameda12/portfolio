@@ -1,23 +1,22 @@
-import { links } from "@/lib/site";
+import { TimeAgo } from "@/components/TimeAgo";
+import { getHomeData } from "@/lib/data";
 
-export function Footer() {
+export async function Footer() {
+  const { updatedAt, sources } = await getHomeData();
+  const from = [sources.github && "GitHub", sources.hf && "Hugging Face"].filter(Boolean).join(" + ");
   return (
     <footer className="footer">
-      <ul>
-        {links.map((l) => (
-          <li key={l.label}>
-            <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-              {l.label}
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href="/blog/rss.xml">rss</a>
-        </li>
-      </ul>
       <p>
-        EOF. Built in Halifax.
-        <span className="cursor" aria-hidden />
+        {updatedAt ? (
+          <>
+            Updated <TimeAgo iso={updatedAt} at={Date.parse(updatedAt)} /> from {from}.
+          </>
+        ) : (
+          "Live data unavailable right now."
+        )}
+      </p>
+      <p>
+        <a href="/blog/rss.xml">RSS</a>
       </p>
     </footer>
   );
